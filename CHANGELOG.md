@@ -21,6 +21,7 @@ Everything that has changed in Horizon Nav, newest first. Each version lists wha
 - Earlier warning for exits on fast roads: on a motorway or expressway the first heads-up now comes 900 m to 2 km before the exit, the main announcement from 800 m (as the turn card comes up) and the last one at 200 m. It was often only said at 300 m, too late to get across
 - Smoother driving screen on slow head units: the route bar, the turn card and the map's own layers do much less work every frame, and the turn card no longer keeps pulsing while you wait at a light just before a turn
 - Incident pins on the map: accidents, hazards and broken-down vehicles on your route now get a pin on the map, not just a mark on the route bar
+- Who made it: Settings › About now says who made this version, Marco Cebrián Muiño, and credits the original Horizon Nav by benbishop028-arch, which it grew from. The Google Play testers banner is gone from Settings, as the Play Store version is the original app, not this one
 
 ### Fixed
 - Arrival time on Mapbox routes didn't follow the traffic: it stayed as it was when the route was planned, and could show 50 minutes on the route choice, 15 on setting off and 50 again a minute later. It now follows every traffic update and matches the route choice from the start

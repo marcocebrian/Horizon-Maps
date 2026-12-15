@@ -222,8 +222,7 @@ private fun SettingsBody(prefs: Prefs, engine: NavEngine, onClose: () -> Unit) {
                     }
                 }
             } else {
-            // GitHub edition: a small banner about the coming Google Play version; tapping it opens the testers invitation
-            if (BuildConfig.STORE != "play") PlayBanner(c) { playInvite = true }
+            // (no Google Play testers banner in this fork: the Play version is the original app's, not this one)
             if (com.headunit.launcher.Plus.offered) PlusBanner { plusOpen = true }
             sectionOrder.forEach { i ->
                 val s = sections[i]
@@ -1830,6 +1829,8 @@ private fun AboutSection(prefs: Prefs, engine: NavEngine) {
     }
     SGroup(L.t("Horizon Nav")) {
         SItem(L.t("Version"), BuildConfig.VERSION_NAME) { SButton(L.t("What's new")) { WhatsNewCard.reopen = true } }
+        // (this version's author, and the original app's author, credited for the first version it grew from)
+        SItem(L.t("Made by"), "Marco Cebrián Muiño · " + L.t("Based on Horizon Nav by {0}", "benbishop028-arch"))
         if (com.headunit.launcher.Updater.enabled) {
             SItem(L.t("Check for updates"), engine.updateStatus.ifBlank { null }) {
                 val u = engine.appUpdate

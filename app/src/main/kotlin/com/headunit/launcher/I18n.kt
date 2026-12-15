@@ -838,6 +838,7 @@ object L {
         for (code in m.keys) addOwn(m, code, I18nDusk.rows(code))
         for (code in m.keys) addOwn(m, code, I18nLimitSource.rows(code))
         for (code in m.keys) addOwn(m, code, I18nWalkThen.rows(code))
+        for (code in m.keys) addOwn(m, code, I18nCredits.rows(code))
         for (code in m.keys) addOwn(m, code, I18nWalkAnywhere.rows(code))
         for (code in m.keys) addOwn(m, code, I18nTravelMode.rows(code))
         for (code in m.keys) addOwn(m, code, I18nClusterCard.rows(code))
