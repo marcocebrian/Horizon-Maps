@@ -25,6 +25,7 @@ Everything that has changed in Horizon Nav, newest first. Each version lists wha
 - Speed bumps and potholes are icon-only: they no longer make a chime, pop-up alert or appear in the hazard radar; other hazards keep their current settings. An optional chime can be turned on in Settings > Alerts > Hazards (off by default)
 - Route alternatives now use fused traffic: route-choice cards and ETA reflect merged/fresh delay stretches from both TomTom and Mapbox instead of ignoring or showing stale provider traffic
 - Route-choice traffic timing: Mapbox route options now get TomTom's live timing before the cards are shown, so a route can no longer say 15 min, then change to 50 min with traffic after Start
+- Stable local fork signing: local builds reuse one fixed signing key (your existing Android debug keystore, or FORK_SIGNING_KEYSTORE) instead of generating a new key every build, so future APKs can install as updates over the previous fork build. One-time uninstall may be needed for builds signed with the old throwaway key; production CI signing is unchanged
 
 ## 1.0.1202 — 7 Dec 2026
 

@@ -33,6 +33,12 @@ android {
     // Android 9 and newer move to the new key while older ones keep updating.
     val repoKeystore = generateSequence(rootDir) { it.parentFile }.take(6).map { File(it, "signing.keystore") }.firstOrNull { it.isFile }
     fun secret(name: String, fallback: String) = System.getenv(name)?.takeIf { it.isNotBlank() } ?: fallback
+    // Local fork builds have no production signing key: use one stable local key (the user's existing Android debug keystore,
+    // or FORK_SIGNING_KEYSTORE) instead of a fresh throwaway key per build. Otherwise none of our APKs can install over the
+    // previous one (Android rejects a changed signature). Production/CI with signing.keystore is unchanged.
+    val localKeystore = (providers.gradleProperty("forkSigningKeystore").orNull
+        ?: System.getenv("FORK_SIGNING_KEYSTORE")
+        ?: File(System.getProperty("user.home"), ".android/debug.keystore").absolutePath).let(::File)
     signingConfigs {
         if (repoKeystore != null) create("stable") {
             storeFile = repoKeystore
@@ -40,6 +46,11 @@ android {
             storePassword = secret("SIGNING_STORE_PASSWORD", "android")
             keyAlias = secret("SIGNING_KEY_ALIAS", "androiddebugkey")
             keyPassword = secret("SIGNING_KEY_PASSWORD", "android")
+        } else if (localKeystore.isFile) create("stable") {
+            storeFile = localKeystore
+            storePassword = secret("FORK_SIGNING_STORE_PASSWORD", "android")
+            keyAlias = secret("FORK_SIGNING_KEY_ALIAS", "androiddebugkey")
+            keyPassword = secret("FORK_SIGNING_KEY_PASSWORD", "android")
         }
     }
 
