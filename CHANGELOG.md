@@ -17,6 +17,7 @@ Everything that has changed in Horizon Nav, newest first. Each version lists wha
 - Incidents from both services: Mapbox's incidents are now shown alongside TomTom's (each once) instead of only when there's no TomTom key
 - Fewer requests while driving: the traffic update is skipped when the check for faster routes has just fetched the same road
 - New app icon on Google Play: a little map with a glowing arrow, in a light version and a dark one that's used when the phone is in dark mode (on launchers that switch icons with dark mode). The GitHub version keeps its own icon
+- More routes to choose from: the other service is asked for its alternatives too, and its quickest route that isn't already on the list is offered. Before, only its first route was asked for, so when that was the same road as yours, nothing of the other service's was offered at all
 
 ### Fixed
 - Arrival time on Mapbox routes didn't follow the traffic: it stayed as it was when the route was planned, and could show 50 minutes on the route choice, 15 on setting off and 50 again a minute later. It now follows every traffic update and matches the route choice from the start
@@ -45,6 +46,7 @@ Everything that has changed in Horizon Nav, newest first. Each version lists wha
 - Stable local fork signing: local builds reuse one fixed signing key (your existing Android debug keystore, or FORK_SIGNING_KEYSTORE) instead of generating a new key every build, so future APKs can install as updates over the previous fork build. One-time uninstall may be needed for builds signed with the old throwaway key; production CI signing is unchanged
 - TomTom traffic timing lookups use `reconstructionMode=update` (TomTom's documented mode for refreshing dynamic traffic on a known route), so Mapbox route-choice cards and live navigation actually pull TomTom traffic; route ETA also caps over-counted section delays to the provider's summary delay so TomTom routes no longer jump from 23 to 55 minutes on Start
 - Speed-bump/pothole road icons are sent for the whole route like STOP and box-junction signs (instead of only for a short distance just ahead), so they are visible consistently
+- Mapbox times far too long: when Mapbox's live time was well over its usual time for the route while it showed no traffic on it at all, the usual time is now used (at night in Mumbai a trip showed 26 minutes instead of 15). With traffic shown, its time is used as given
 
 ## 1.0.1202 — 7 Dec 2026
 
