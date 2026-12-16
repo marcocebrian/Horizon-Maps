@@ -7714,6 +7714,9 @@ class NavEngine(private val ctx: Context, val prefs: Prefs, val map: MapBinding)
             // its hold-up in the time left, unless the route's own traffic already has it: the delay given, or for a jam with none
             // given, the stretch at a crawl (about 25, 15 or 7 km/h by how bad it is)
             if (inc.cat.equals("roadClosed", true) || sameSvc) continue
+            // (a TomTom jam on a road TomTom has timed with live traffic: its time already has whatever of the jam is still there.
+            // Added on top, out-of-date jams put 13 minutes on a 28-minute trip a moment after setting off)
+            if (jam && inc.id.startsWith("TTI") && r.trafficOthers.any { it.source == RoadData.TOMTOM_LINE }) continue
             val len = endOff - startOff
             val est = if (inc.delaySec > 0) inc.delaySec.toDouble() else if (jam) {
                 val crawl = when (inc.mag) { 3 -> 7.0; 2 -> 15.0; else -> 25.0 } / 3.6
@@ -8053,14 +8056,14 @@ class NavEngine(private val ctx: Context, val prefs: Prefs, val map: MapBinding)
         for (i in firstAhead until cur.sev.size) { ahead++; if (m.containsKey(key(cur.pts[i]))) match++ }
         if (ahead > 0 && match < ahead * 0.6) return
         if (fresh.len > 0) {
-            cur.freeFlow = max(0.0, fresh.time - fresh.delay) / fresh.len * cur.len
+            cur.freeFlow = max(0.0, fresh.time - fresh.delay) / fresh.len * cur.len * cur.paceK
             // each stretch's own time from the fresh answer, where its line is the same stretch (Mapbox)
             val st = cur.segmentTimes; val ft = fresh.segmentTimes
             if (st.isNotEmpty() && ft.isNotEmpty()) {
                 val nt = st.copyOf()
                 for (i in firstAhead until min(nt.size, cur.pts.size - 1)) {
                     val j = m[key(cur.pts[i])] ?: continue
-                    if (j < ft.size && j + 1 < fresh.pts.size && key(fresh.pts[j + 1]) == key(cur.pts[i + 1])) nt[i] = ft[j]
+                    if (j < ft.size && j + 1 < fresh.pts.size && key(fresh.pts[j + 1]) == key(cur.pts[i + 1])) nt[i] = ft[j] * cur.paceK
                 }
                 cur.segmentTimes = nt
             }

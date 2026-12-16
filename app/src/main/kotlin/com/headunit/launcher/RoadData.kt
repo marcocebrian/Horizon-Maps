@@ -553,6 +553,31 @@ internal object RoadData {
             if (b - a >= 5.0) obs += TrafficObs(a, b, sevOn(tt, d.off, d.end), d.secs, TOMTOM_LINE, nowMs)
         }
         if (obs.isEmpty() && tt.delay >= 5.0) obs += TrafficObs(from, r.len, 1, tt.delay, TOMTOM_LINE, nowMs)
+        // TomTom's own time for the same road, not just its traffic: in Mumbai Mapbox said 14 minutes for a trip TomTom timed at 28,
+        // and 28 was right. Where TomTom's no-traffic time for the road ahead is clearly longer, the route's own times are scaled
+        // up to it (never down), the card and navigation alike, so the time shown when choosing is the one you get
+        if (tt.time > 0.0) synchronized(r) {
+            keepOwn(r)
+            val ownAhead = delayAhead(ownDelays(r), from)
+            val mineAll = NavigationPolicy.remainingSegmentTime(r.cum, r.segmentTimes, from) ?: (r.freeFlow * span / r.len + ownAhead)
+            val mineFree = mineAll - ownAhead
+            // (not shortened to this route's length: TomTom's copy of the line comes out a few hundred metres longer from matching
+            // it to its own map, the same road, and shortening it took 2 minutes off)
+            val ttFree = maxOf(0.0, tt.time - tt.delay)
+            if (mineFree > 60.0) {
+                val k = (ttFree / mineFree).coerceIn(1.0, 3.0)
+                if (k > 1.1) {
+                    r.paceK *= k
+                    if (r.segmentTimes.isNotEmpty()) {
+                        val st = r.segmentTimes.copyOf()
+                        for (i in st.indices) if (i + 1 < r.cum.size && r.cum[i + 1] > from) st[i] *= k
+                        r.segmentTimes = st
+                    }
+                    if (!live) r.ownTime = r.ownDelay + (r.ownTime - r.ownDelay) * k
+                    else if (r.segmentTimes.isEmpty()) r.freeFlow *= k
+                }
+            }
+        }
         // (it timed the whole line from [from] to the end)
         addTraffic(r, TrafficAnswer(TOMTOM_LINE, nowMs, listOf(from to r.len), obs), nowMs, live)
     }

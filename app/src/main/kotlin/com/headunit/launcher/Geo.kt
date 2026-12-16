@@ -92,6 +92,8 @@ class Route(
     @Volatile var freeFlow: Double = max(0.0, time - delay)
     /** Actual Mapbox duration for each route segment (point i to i+1), including traffic and vehicle speed caps. */
     @Volatile var segmentTimes: DoubleArray = DoubleArray(0)
+    /** How much slower than the route service's own times TomTom timed this same road (1 = not timed, or no slower); fresh answers from the service are scaled by it too. */
+    @Volatile var paceK: Double = 1.0
     /** Stretches of the route in tunnels, as (from, to) metres along it (from Mapbox's junction data; empty when not known). */
     @Volatile var tunnels: List<Pair<Double, Double>> = emptyList()
     /** Posted speed limits along the route from TomTom's road data (empty when the route came without them, e.g. offline). */

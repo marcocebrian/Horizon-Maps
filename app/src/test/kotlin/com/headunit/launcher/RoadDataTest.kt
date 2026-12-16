@@ -164,9 +164,10 @@ class RoadDataTest {
         r.from = "mapbox"; r.fetchedAtMs = 1_000L; r.time = 900.0; r.delay = 60.0
         r.delays = listOf(DelaySeg(0.0, r.len / 2, 60.0))
         val tt = route(line())
-        tt.from = "tomtom"; tt.time = 3000.0; tt.delay = 2000.0
+        tt.from = "tomtom"; tt.time = 2800.0; tt.delay = 2000.0
         tt.delays = listOf(DelaySeg(0.0, tt.len, 2000.0))
-        // TomTom now says 2000 s along the whole road: newer, so it wins everywhere
+        // TomTom now says 2000 s along the whole road: newer, so it wins everywhere (its own time with no traffic, 800 s, is no
+        // longer than the route's, so the route's own times stay)
         RoadData.applyTomTomTiming(r, tt, 601_000L)
         assertEquals(2000.0, r.delays.sumOf { it.secs }, 1.0)
         assertEquals(900.0 + 2000.0 - 60.0, r.time, 1.0)
@@ -182,6 +183,27 @@ class RoadDataTest {
         RoadData.applyTomTomTiming(r2, tt, 5_000L)
         assertEquals(60.0, r2.delays.sumOf { it.secs }, 1.0)
         assertEquals(900.0, r2.time, 1.0)
+    }
+
+    @Test fun tomTomsLongerTimeForTheSameRoadIsUsedOnTheCardAndWhileDriving() {
+        // Mapbox: 14 minutes, no traffic. TomTom times the same line at 28 (1 minute of it traffic): the card says 28
+        val r = route(line())
+        r.from = "mapbox"; r.fetchedAtMs = 1_000L; r.time = 840.0; r.delay = 0.0
+        r.segmentTimes = DoubleArray(r.pts.size - 1) { 840.0 / (r.pts.size - 1) }
+        val tt = route(line())
+        tt.from = "tomtom"; tt.time = 1680.0; tt.delay = 60.0
+        tt.delays = listOf(DelaySeg(0.0, tt.len, 60.0))
+        RoadData.applyTomTomTiming(r, tt, 601_000L)
+        assertEquals(1680.0, r.time, 2.0)
+        // and setting off doesn't change it
+        assertEquals(r.time, RoadData.timeLeft(r, 0.0).first, 2.0)
+        // a quicker TomTom time never makes it shorter
+        val r2 = route(line())
+        r2.from = "mapbox"; r2.fetchedAtMs = 1_000L; r2.time = 840.0; r2.delay = 0.0
+        val quick = route(line())
+        quick.from = "tomtom"; quick.time = 500.0; quick.delay = 0.0
+        RoadData.applyTomTomTiming(r2, quick, 601_000L)
+        assertEquals(840.0, r2.time, 1.0)
     }
 
     @Test fun aNewerClearRoadBeatsAnOlderJam() {
