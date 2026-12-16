@@ -3408,11 +3408,6 @@ class MapBinding(private val ctx: Context, fast: Boolean = false, res: Float = 1
         // ...and the route showing faintly through 3D buildings that stand in front of it: a see-through copy drawn above them
         if (ribbonOn && slotsOn && MapStylePolicy.supportsFullDetailFeatures(mapDetail)) addL(st, LineLayer("dl-route-xray", "dl-route").inSlot(TOP).lineEmissiveStrength(1.0)
             .lineCap(LineCap.ROUND).lineJoin(LineJoin.ROUND).lineColor(sevColor(im, dayLook)).lineWidth(routeW(0.7f)).lineOpacity(0.28))
-        // (TomTom and OpenStreetMap have no slots: their route layers sit above the map's own roads and 3D buildings already)
-        // ...but the map hides a line wherever a 3D building stands in front of it, so behind buildings the route vanished on TomTom's
-        // map. There it shows through faintly instead, as it does on Mapbox's map (its x-ray line above)
-        if (!slotsOn) for ((id, op) in listOf("dl-route-line" to 0.32, "dl-route-casing" to 0.18))
-            try { if (st.styleLayerExists(id)) st.setStyleLayerProperty(id, "line-occlusion-opacity", Value.valueOf(op)) } catch (e: Throwable) { }
         // tunnels on the route: the line turns dashed and see-through there (pale dashes over it)
         addL(st, ln("dl-tunnel-dash", "dl-tunnels").lineCap(LineCap.BUTT).lineColor(if (dayLook) "#EEF2F7" else "#2B3150")
             .lineWidth(routeW(if (im) 1.55f else 1.3f)).lineOpacity(0.6).lineDasharray(listOf(0.9, 1.1)), labelBelow)
@@ -3492,6 +3487,11 @@ class MapBinding(private val ctx: Context, fast: Boolean = false, res: Float = 1
         installLamps(st)
         installRoadData(st)
         installHills(st)
+        // TomTom's and the OpenStreetMap map (no slots): their 3D buildings are drawn over the route line wherever they stand in front
+        // of it, whatever order the layers are in, so the route vanished behind them. The same faint see-through copy as on Mapbox's
+        // map, last of all, so it shows through them
+        if (!slotsOn && ribbonOn && MapStylePolicy.supportsFullDetailFeatures(mapDetail)) addL(st, LineLayer("dl-route-xray", "dl-route").lineEmissiveStrength(1.0)
+            .lineCap(LineCap.ROUND).lineJoin(LineJoin.ROUND).lineColor(sevColor(im, dayLook)).lineWidth(routeW(0.7f)).lineOpacity(0.28))
         // (the route line was just made with the colour wanted now)
         appliedRouteCol = customRouteCol(); customApplied = emptySet(); applyCustom()
         lightsApplied = null; applyLights()
