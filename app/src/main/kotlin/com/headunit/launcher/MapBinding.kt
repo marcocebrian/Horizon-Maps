@@ -2365,6 +2365,13 @@ class MapBinding(private val ctx: Context, fast: Boolean = false, res: Float = 1
         addL(st, LineLayer("dl-roadq", "dl-streets").sourceLayer("road").inSlot("bottom")
             .filter(Expression.fromRaw("[\"match\",[\"get\",\"class\"],[\"motorway\",\"motorway_link\",\"trunk\",\"trunk_link\",\"primary\",\"secondary\",\"tertiary\",\"street\",\"street_limited\",\"primary_link\",\"secondary_link\",\"tertiary_link\",\"service\"],true,false]"))
             .lineColor("#808080").lineOpacity(0.01).lineWidth(1.0).lineEmissiveStrength(1.0).minZoom(15.0))
+        // ...and the same roads further off, for the flyover check only ([queryRoads]): in the tilted driving view the road a few
+        // hundred metres ahead is drawn from less detailed tiles (zoom 13 to 15), where the layer above isn't, so a flyover ahead was
+        // found on Mapbox's map only now and then, at the same junction. Not used for snapping or lamps (those stay close in). Not on
+        // TomTom's map, whose own roads are there at every zoom
+        if (slotsOn) addL(st, LineLayer("dl-levelq", "dl-streets").sourceLayer("road").inSlot("bottom")
+            .filter(Expression.fromRaw("[\"match\",[\"get\",\"class\"],[\"motorway\",\"motorway_link\",\"trunk\",\"trunk_link\",\"primary\",\"secondary\",\"tertiary\",\"street\",\"street_limited\",\"primary_link\",\"secondary_link\",\"tertiary_link\",\"service\"],true,false]"))
+            .lineColor("#808080").lineOpacity(0.01).lineWidth(1.0).lineEmissiveStrength(1.0).minZoom(13.0).maxZoom(15.0))
         // Mapbox's HD roads (the lanes it paints on motorways, where it has them): the middle line of every lane, for lining the lane
         // guidance up with the painted lanes. Drawn almost invisibly, close in only, so the map can be asked where they are
         try {

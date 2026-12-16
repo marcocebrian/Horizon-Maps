@@ -237,6 +237,14 @@ object Levels {
                 // (your road itself climbs and the route gives no fork or turn there: "keep right" with nothing on the right, only a
                 // road staying down on the left, was confusing; you just carry on up)
                 val k2 = if (kind == Kind.CLIMB && turn == null) Kind.CONTINUE_UP else kind
+                // (and only where the road staying down starts at the ramp, as your road's own ground lanes do: a street that ran along
+                // beside you well before it is just alongside a bridge, over a river or a drain, not a flyover. "Continue onto the
+                // flyover" was said there)
+                if (k2 == Kind.CONTINUE_UP && stayLeft != null) {
+                    val before0 = (maxOf(0, k - 12) until maxOf(0, k - 5)).flatMap { bucketsBeside[it] }
+                        .count { it.level == before && it.same && (it.lat > 0) == stayLeft && abs(it.lat) <= 20.0 }
+                    if (before0 >= 3) continue
+                }
                 return Split(at, left, k2, deckOf(r, null, at, now, before), deckMine = now != 0)
             }
             // another level starts beside you while yours stays (a flyover rising beside your road): it must start here (not there

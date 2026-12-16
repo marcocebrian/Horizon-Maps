@@ -216,4 +216,11 @@ class LevelsTest {
         assertEquals(Levels.Kind.CONTINUE_UP, s!!.kind)
         assertEquals("[Continue] onto the flyover", Levels.phrase(s.kind, s.left))
     }
+
+    @Test fun aBridgeWithAStreetAlongsideAllTheWayIsNotAFlyover() {
+        // (your road crosses a river on a bridge; a street runs beside it on the left all along, before the bridge too)
+        val r = route()
+        val roads = listOf(road(0.0, 600.0, 0.0, 0), road(600.0, 760.0, 0.0, 1), road(760.0, 2000.0, 0.0, 0), road(0.0, 2000.0, -15.0, 0))
+        assertNull(Levels.find(r, roads, 0.0, 1200.0))
+    }
 }
